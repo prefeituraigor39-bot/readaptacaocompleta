@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Readaptação Funcional</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #21262d;
+    --bg4: #30363d;
+    --border: #30363d;
+    --border2: #484f58;
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --blue: #388bfd;
+    --blue-dim: #1f3a5f;
+    --green: #3fb950;
+    --green-dim: #1a3a24;
+    --yellow: #d29922;
+    --yellow-dim: #3a2e00;
+    --red: #f85149;
+    --red-dim: #3a1a1a;
+    --purple: #a371f7;
+    --purple-dim: #2d1f5e;
+    --orange: #f0883e;
+    --orange-dim: #3a2000;
+    --teal: #39d353;
+    --accent: #388bfd;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 36px; height: 36px; background: var(--blue);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header-title { font-size: 16px; font-weight: 600; letter-spacing: -.3px; }
+  .header-sub { font-size: 11px; color: var(--text2); font-weight: 400; }
+  .header-right { display: flex; align-items: center; gap: 12px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 14px; border-radius: 6px; font-size: 12px;
+    font-family: 'Sora', sans-serif; font-weight: 500;
+    cursor: pointer; border: 1px solid var(--border2); background: var(--bg3);
+    color: var(--text); transition: all .15s;
+  }
+  .btn:hover { background: var(--bg4); border-color: var(--text3); }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-primary:hover { background: #1f6feb; }
+  .btn-sm { padding: 4px 10px; font-size: 11px; }
+
+  #status-bar, #status-bar-laudos {
+    font-size: 11px; color: var(--text2);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+  .dot.loading { background: var(--yellow); animation: pulse 1s infinite; }
+  .dot.error { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── TABS ── */
+  .tabs-nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 0;
+  }
+  .tab-btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 20px; font-size: 13px; font-weight: 500;
+    color: var(--text2); cursor: pointer; border: none;
+    background: none; font-family: 'Sora', sans-serif;
+    border-bottom: 2px solid transparent;
+    transition: all .15s; white-space: nowrap;
+    margin-bottom: -1px;
+  }
+  .tab-btn:hover { color: var(--text); background: var(--bg3); }
+  .tab-btn.active {
+    color: var(--blue);
+    border-bottom-color: var(--blue);
+    background: transparent;
+  }
+  .tab-badge {
+    background: var(--bg4); color: var(--text2);
+    font-size: 10px; padding: 1px 6px; border-radius: 10px;
+    font-weight: 600;
+  }
+  .tab-btn.active .tab-badge { background: var(--blue-dim); color: var(--blue); }
+
+  /* ── SHEET INPUT ── */
+  .sheet-config {
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    padding: 12px 24px; display: flex; gap: 10px; align-items: center;
+    flex-wrap: wrap;
+  }
+  .sheet-config label { font-size: 12px; color: var(--text2); white-space: nowrap; }
+  .sheet-input {
+    flex: 1; min-width: 300px; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: 7px 12px; font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .sheet-input:focus { outline: none; border-color: var(--blue); }
+
+  /* ── TAB PANELS ── */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── LAYOUT ── */
+  .container { max-width: 1400px; margin: 0 auto; padding: 24px; }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 18px 20px;
+    display: flex; flex-direction: column; gap: 8px;
+    transition: border-color .15s;
+  }
+  .kpi-card:hover { border-color: var(--border2); }
+  .kpi-label { font-size: 11px; color: var(--text2); font-weight: 500; letter-spacing: .5px; text-transform: uppercase; }
+  .kpi-value { font-size: 32px; font-weight: 700; font-family: 'JetBrains Mono', monospace; line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--text3); }
+  .kpi-blue .kpi-value { color: var(--blue); }
+  .kpi-green .kpi-value { color: var(--green); }
+  .kpi-yellow .kpi-value { color: var(--yellow); }
+  .kpi-red .kpi-value { color: var(--red); }
+  .kpi-purple .kpi-value { color: var(--purple); }
+  .kpi-orange .kpi-value { color: var(--orange); }
+  .kpi-teal .kpi-value { color: var(--teal); }
+
+  /* ── CHARTS ROW ── */
+  .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  @media(max-width:768px){ .charts-row { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+  }
+  .card-title {
+    font-size: 13px; font-weight: 600; margin-bottom: 16px;
+    color: var(--text); display: flex; align-items: center; gap: 8px;
+  }
+  .card-title span { color: var(--text2); font-weight: 400; }
+
+  /* bar chart */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-name { width: 80px; font-size: 12px; color: var(--text2); text-align: right; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bar-track { flex: 1; height: 22px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 600; color: #fff; transition: width .5s ease; min-width: 28px; }
+  .bar-count { width: 28px; font-size: 12px; font-weight: 600; color: var(--text); text-align: right; flex-shrink:0; }
+
+  /* status pills */
+  .status-grid { display: flex; flex-direction: column; gap: 8px; }
+  .status-row { display: flex; align-items: center; justify-content: space-between; }
+  .status-pill {
+    font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px;
+    display: inline-block;
+  }
+  .status-bar-wrap { flex: 1; margin: 0 12px; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .status-bar-fill { height: 100%; border-radius: 3px; transition: width .5s; }
+  .status-count { font-size: 12px; font-weight: 600; min-width: 24px; text-align: right; }
+
+  /* ── STATUS COLORS ── */
+  .s-analise    { background: var(--blue-dim); color: var(--blue); }
+  .s-aguardando { background: var(--yellow-dim); color: var(--yellow); }
+  .s-pendente   { background: var(--bg4); color: var(--text2); }
+  .s-retornado  { background: var(--orange-dim); color: var(--orange); }
+  .s-solicitado { background: var(--purple-dim); color: var(--purple); }
+  .s-marcar     { background: var(--green-dim); color: var(--green); }
+  .s-outro      { background: var(--bg4); color: var(--text3); }
+
+  /* ── LAUDO PILLS ── */
+  .laudo-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10px; font-weight: 500; padding: 3px 8px; border-radius: 20px;
+    white-space: nowrap; max-width: 180px; overflow: hidden; text-overflow: ellipsis;
+  }
+  .laudo-sim    { background: var(--green-dim); color: var(--green); }
+  .laudo-nao    { background: var(--red-dim); color: var(--red); }
+  .laudo-pend   { background: var(--yellow-dim); color: var(--yellow); }
+  .laudo-vazio  { background: var(--bg4); color: var(--text3); font-style: italic; }
+  .laudo-link {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 10px; color: var(--blue); text-decoration: none;
+    padding: 2px 6px; border-radius: 4px; border: 1px solid var(--blue-dim);
+    transition: all .15s; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .laudo-link:hover { background: var(--blue-dim); }
+
+  /* donut-like ring for laudo stats */
+  .laudo-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .laudo-stat-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 6px;
+    border-left: 3px solid transparent;
+    transition: border-color .15s;
+  }
+  .laudo-stat-card.green { border-left-color: var(--green); }
+  .laudo-stat-card.yellow { border-left-color: var(--yellow); }
+  .laudo-stat-card.red { border-left-color: var(--red); }
+  .laudo-stat-card.blue { border-left-color: var(--blue); }
+  .laudo-stat-card.purple { border-left-color: var(--purple); }
+  .laudo-stat-card.orange { border-left-color: var(--orange); }
+  .laudo-stat-label { font-size: 10px; color: var(--text2); font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+  .laudo-stat-val { font-size: 26px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .laudo-stat-val.green { color: var(--green); }
+  .laudo-stat-val.yellow { color: var(--yellow); }
+  .laudo-stat-val.red { color: var(--red); }
+  .laudo-stat-val.blue { color: var(--blue); }
+  .laudo-stat-val.purple { color: var(--purple); }
+  .laudo-stat-val.orange { color: var(--orange); }
+  .laudo-stat-sub { font-size: 10px; color: var(--text3); }
+
+  /* ── FILTERS ── */
+  .filters {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px 20px; margin-bottom: 16px;
+    display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-end;
+  }
+  .filter-group { display: flex; flex-direction: column; gap: 5px; }
+  .filter-group label { font-size: 11px; color: var(--text2); font-weight: 500; }
+  .filter-select, .filter-input {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: 7px 10px; font-size: 12px;
+    font-family: 'Sora', sans-serif;
+  }
+  .filter-select:focus, .filter-input:focus { outline: none; border-color: var(--blue); }
+  .filter-input { min-width: 200px; }
+
+  /* ── TABLE ── */
+  .table-wrapper {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden;
+  }
+  .table-header {
+    padding: 14px 20px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .table-title { font-size: 13px; font-weight: 600; }
+  .table-count { font-size: 11px; color: var(--text2); }
+
+  .tbl-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead th {
+    background: var(--bg3); padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 600; color: var(--text2); white-space: nowrap;
+    border-bottom: 1px solid var(--border); letter-spacing: .3px;
+    position: sticky; top: 0;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:hover { background: var(--bg3); }
+  tbody td { padding: 10px 14px; vertical-align: middle; }
+
+  .td-proto { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text2); white-space: nowrap; }
+  .td-name { font-weight: 500; max-width: 180px; }
+  .td-name small { display: block; font-size: 10px; color: var(--text3); font-weight: 400; margin-top: 2px; }
+  .td-data { font-family: 'JetBrains Mono', monospace; font-size: 11px; white-space: nowrap; }
+  .td-analista { font-weight: 500; }
+  .td-pericia { max-width: 200px; font-size: 11px; color: var(--text2); line-height: 1.4; }
+
+  /* observation cell */
+  .td-obs { max-width: 180px; }
+  .obs-preview { font-size: 11px; color: var(--text2); line-height: 1.4; max-height: 48px; overflow: hidden; }
+  .obs-edit-btn { font-size: 10px; color: var(--blue); cursor: pointer; margin-top: 4px; display: inline-block; }
+  .obs-edit-btn:hover { text-decoration: underline; }
+
+  /* attachment cell */
+  .td-anexos { min-width: 140px; }
+  .anexo-list { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+  .anexo-item {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--bg3); border-radius: 5px; padding: 4px 8px;
+    font-size: 10px;
+  }
+  .anexo-icon { font-size: 13px; flex-shrink: 0; }
+  .anexo-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
+  .anexo-del { color: var(--red); cursor: pointer; flex-shrink: 0; font-size: 12px; }
+  .anexo-del:hover { opacity: .7; }
+  .upload-btn {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10px;
+    color: var(--blue); cursor: pointer; border: 1px dashed var(--blue-dim);
+    padding: 3px 8px; border-radius: 5px; transition: all .15s;
+  }
+  .upload-btn:hover { background: var(--blue-dim); }
+  .upload-input { display: none; }
+
+  /* laudo cell */
+  .td-laudo { min-width: 170px; }
+  .laudo-cell { display: flex; flex-direction: column; gap: 5px; }
+  .laudo-section-label { font-size: 9px; color: var(--text3); font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.7);
+    z-index: 200; display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity .2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    background: var(--bg2); border: 1px solid var(--border2);
+    border-radius: 12px; padding: 24px; width: 90%; max-width: 560px;
+    max-height: 80vh; overflow-y: auto;
+    transform: translateY(8px); transition: transform .2s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .modal-title { font-size: 14px; font-weight: 600; }
+  .modal-close { background: none; border: none; color: var(--text2); font-size: 20px; cursor: pointer; padding: 0 4px; }
+  .modal-close:hover { color: var(--text); }
+  .modal-label { font-size: 11px; color: var(--text2); margin-bottom: 6px; font-weight: 500; }
+  .modal-textarea {
+    width: 100%; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: 10px 12px; font-size: 12px;
+    font-family: 'Sora', sans-serif; resize: vertical; min-height: 120px; line-height: 1.5;
+  }
+  .modal-textarea:focus { outline: none; border-color: var(--blue); }
+  .modal-footer { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+  /* ── ANALISTA COLORS ── */
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 10px; font-weight: 600; letter-spacing: .3px;
+  }
+  .a-igor    { background: #1f3a5f; color: #79b8ff; }
+  .a-gustavo { background: #2d1f5e; color: #c191ff; }
+  .a-renata  { background: #1a3a24; color: #56d364; }
+  .a-melina  { background: #3a2000; color: #ffab70; }
+  .a-marcus  { background: #3a1a1a; color: #ff7b72; }
+  .a-viviane { background: #003a3a; color: #56d4c4; }
+  .a-outro   { background: var(--bg4); color: var(--text2); }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 60px 20px;
+    color: var(--text3); display: none;
+  }
+  .empty-state.show { display: block; }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── LOADING SKELETON ── */
+  .skeleton { animation: shimmer 1.2s infinite linear; background: linear-gradient(90deg, var(--bg3) 25%, var(--bg4) 50%, var(--bg3) 75%); background-size: 200% 100%; border-radius: 4px; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  .sk-row { height: 40px; margin: 1px 0; }
+
+  /* ── LEGEND ROW ── */
+  .legend-row {
+    display: flex; gap: 16px; align-items: center; flex-wrap: wrap;
+    padding: 10px 14px; background: var(--bg3); border-radius: 8px; margin-bottom: 16px;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* column comparison highlight */
+  .col-old { border-left: 2px solid var(--yellow-dim); }
+  .col-new { border-left: 2px solid var(--green-dim); }
+
+  /* ── TEOR BADGES ── */
+  .teor-temp { background: var(--yellow-dim); color: var(--yellow); }
+  .teor-def  { background: var(--blue-dim); color: var(--blue); }
+  .teor-apto { background: var(--green-dim); color: var(--green); }
+  .teor-outro{ background: var(--bg4); color: var(--text3); }
+
+  /* ── MANUT BADGE ── */
+  .manut-sim { background: var(--green-dim); color: var(--green); }
+  .manut-nao { background: var(--red-dim); color: var(--red); }
+
+  /* ── READAPTAÇÃO PILLS ── */
+  .readap-pill {
+    display: inline-block; font-size: 10px; padding: 2px 7px;
+    border-radius: 4px; background: var(--bg3); color: var(--text2);
+    border: 1px solid var(--border); max-width: 180px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    margin: 1px 0; line-height: 1.4;
+  }
+
+  /* ── LAUDOS TABLE COLUMNS ── */
+  .td-readap { min-width: 160px; max-width: 200px; }
+  .td-readap .readap-pills { display: flex; flex-direction: column; gap: 3px; }
+
+  .td-restr { max-width: 200px; font-size: 11px; color: var(--text2); line-height: 1.4; }
+
+  /* ── LAUDO UPLOAD CELL ── */
+  .laudo-upload-cell { display: flex; flex-direction: column; gap: 5px; min-width: 160px; }
+  .laudo-file-entry {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--bg3); border-radius: 5px; padding: 4px 8px;
+    font-size: 10px; border: 1px solid var(--border);
+  }
+  .laudo-file-name { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color: var(--text2); }
+  .laudo-file-del { color: var(--red); cursor: pointer; font-size: 12px; flex-shrink:0; }
+  .laudo-file-del:hover { opacity: .7; }
+  .laudo-upload-btn {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 10px;
+    color: var(--blue); cursor: pointer; border: 1px dashed var(--blue-dim);
+    padding: 3px 8px; border-radius: 5px; transition: all .15s; white-space: nowrap;
+  }
+  .laudo-upload-btn:hover { background: var(--blue-dim); }
+  .laudo-input { display: none; }
+
+  /* ── GID SELECTOR ── */
+  .gid-group { display:flex; align-items:center; gap:8px; }
+  .gid-input {
+    width:100px; background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); border-radius: 6px; padding: 7px 10px; font-size: 12px;
+    font-family:'JetBrains Mono',monospace;
+  }
+  .gid-input:focus { outline:none; border-color:var(--blue); }
+
+  /* ── LAUDOS KPIS 4-col ── */
+  .laudos-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 20px;
+  }
+  .lkpi-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px 16px;
+    border-left: 3px solid transparent; transition: border-color .15s;
+  }
+  .lkpi-card:hover { border-color: inherit; }
+  .lkpi-label { font-size: 10px; color: var(--text2); font-weight: 600; text-transform: uppercase; letter-spacing:.4px; margin-bottom:6px; }
+  .lkpi-val { font-size: 28px; font-weight: 700; font-family:'JetBrains Mono',monospace; line-height:1; }
+
+  /* ── CHARTS 3-col ── */
+  .laudos-charts-row {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px; margin-bottom: 20px;
+  }
+  @media(max-width:900px){ .laudos-charts-row { grid-template-columns: 1fr 1fr; } }
+  @media(max-width:600px){ .laudos-charts-row { grid-template-columns: 1fr; } }
+
+  /* donut mini */
+  .mini-donut-wrap { display:flex; align-items:center; gap:16px; }
+  .mini-donut-legend { display:flex; flex-direction:column; gap:6px; flex:1; }
+  .mini-donut-item { display:flex; align-items:center; gap:6px; font-size:11px; }
+  .mini-donut-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .mini-donut-pct { margin-left:auto; font-weight:600; font-size:11px; }
+
+  footer {
+    text-align: center; padding: 24px; font-size: 11px; color: var(--text3);
+    border-top: 1px solid var(--border); margin-top: 32px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-left">
+    <div class="logo-icon">📋</div>
+    <div>
+      <div class="header-title">Readaptação Funcional</div>
+      <div class="header-sub">Dashboard de Controle de Processos</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div id="status-bar">
+      <div class="dot loading" id="status-dot"></div>
+      <span id="status-text">Carregando...</span>
+    </div>
+    <button class="btn btn-sm" onclick="loadData()">↻ Atualizar</button>
+  </div>
+</header>
+
+<!-- TABS NAV -->
+<nav class="tabs-nav">
+  <button class="tab-btn active" onclick="switchTab('processos', this)" id="tab-processos">
+    📄 Processos
+    <span class="tab-badge" id="badge-processos">—</span>
+  </button>
+  <button class="tab-btn" onclick="switchTab('laudos', this)" id="tab-laudos">
+    🏥 Servidores &amp; Laudos
+    <span class="tab-badge" id="badge-laudos">—</span>
+  </button>
+</nav>
+
+<!-- SHEET CONFIG (shared, shown per tab) -->
+<div class="sheet-config" id="sheet-config-processos">
+  <label>🔗 Link da Planilha Google Sheets (Processos):</label>
+  <input type="text" class="sheet-input" id="sheet-url"
+    placeholder="https://docs.google.com/spreadsheets/d/SEU_ID_AQUI/edit..."
+    value="https://docs.google.com/spreadsheets/d/1d-ZCEkWe18_EL_3cDHE1GAP7QelPrtJMhXA1Wap73iY/edit">
+  <button class="btn btn-primary" onclick="loadData()">Carregar dados</button>
+</div>
+
+<div class="sheet-config" id="sheet-config-laudos" style="display:none;">
+  <label>🔗 Planilha (Servidores &amp; Laudos):</label>
+  <input type="text" class="sheet-input" id="sheet-url-laudos"
+    placeholder="https://docs.google.com/spreadsheets/d/SEU_ID_AQUI/edit..."
+    value="https://docs.google.com/spreadsheets/d/1d-ZCEkWe18_EL_3cDHE1GAP7QelPrtJMhXA1Wap73iY/edit">
+  <div class="gid-group">
+    <label style="font-size:12px;color:var(--text2);white-space:nowrap;">GID da aba:</label>
+    <input type="text" class="gid-input" id="sheet-gid-laudos" placeholder="0" value="0" title="Número GID da aba da planilha (veja na URL: ...edit#gid=NUMERO)">
+  </div>
+  <button class="btn btn-primary" onclick="loadLaudosData()">Carregar dados</button>
+  <div id="status-bar-laudos" style="margin-left:8px;">
+    <div class="dot" id="status-dot-laudos" style="background:var(--text3)"></div>
+    <span id="status-text-laudos">Não carregado</span>
+  </div>
+</div>
+
+<!-- ════════════════════════ TAB: PROCESSOS ════════════════════════ -->
+<div class="tab-panel active" id="panel-processos">
+<div class="container">
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid" id="kpi-grid">
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">Total de Processos</div>
+      <div class="kpi-value" id="kpi-total">—</div>
+      <div class="kpi-sub">ativos no sistema</div>
+    </div>
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">Em Análise</div>
+      <div class="kpi-value" id="kpi-analise">—</div>
+      <div class="kpi-sub">em andamento</div>
+    </div>
+    <div class="kpi-card kpi-yellow">
+      <div class="kpi-label">Ag. Perícia</div>
+      <div class="kpi-value" id="kpi-pericia">—</div>
+      <div class="kpi-sub">aguardando</div>
+    </div>
+    <div class="kpi-card kpi-red">
+      <div class="kpi-label">Pendentes</div>
+      <div class="kpi-value" id="kpi-pendente">—</div>
+      <div class="kpi-sub">não emitidos</div>
+    </div>
+    <div class="kpi-card kpi-purple">
+      <div class="kpi-label">Analistas</div>
+      <div class="kpi-value" id="kpi-analistas">—</div>
+      <div class="kpi-sub">responsáveis</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-title">👤 Processos por Analista</div>
+      <div class="bar-chart" id="chart-analistas"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔖 Distribuição por Status</div>
+      <div class="status-grid" id="chart-status"></div>
+    </div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filters">
+    <div class="filter-group">
+      <label>Analista</label>
+      <select class="filter-select" id="f-analista" onchange="applyFilters()">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Status</label>
+      <select class="filter-select" id="f-status" onchange="applyFilters()">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Busca (nome, protocolo, cargo)</label>
+      <input type="text" class="filter-input" id="f-search" placeholder="Digite para buscar..." oninput="applyFilters()">
+    </div>
+    <button class="btn btn-sm" onclick="clearFilters()">✕ Limpar filtros</button>
+    <div style="margin-left:auto; font-size:11px; color:var(--text2)" id="filter-count"></div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-wrapper">
+    <div class="table-header">
+      <div class="table-title">📄 Processos de Readaptação</div>
+      <div class="table-count" id="table-count"></div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Nº Protocolo</th>
+            <th>Nome / CPF</th>
+            <th>Matrícula</th>
+            <th>Cargo</th>
+            <th>Protocolizado em</th>
+            <th>Analista</th>
+            <th>Status</th>
+            <th>Perícia</th>
+            <th>Observações</th>
+            <th>Anexos</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+      <div class="empty-state" id="empty-state">
+        <div class="empty-icon">🔍</div>
+        <div>Nenhum processo encontrado</div>
+        <div style="font-size:11px;margin-top:6px">Tente remover os filtros</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /panel-processos -->
+
+<!-- ════════════════════════ TAB: SERVIDORES & LAUDOS ════════════════════════ -->
+<div class="tab-panel" id="panel-laudos">
+<div class="container">
+
+  <!-- ── KPIs ── -->
+  <div class="laudos-kpi-row" id="laudos-kpi-row">
+    <div class="lkpi-card" style="border-left-color:var(--blue)">
+      <div class="lkpi-label">Total Servidores</div>
+      <div class="lkpi-val" style="color:var(--blue)" id="lkpi-total">—</div>
+    </div>
+    <div class="lkpi-card" style="border-left-color:var(--yellow)">
+      <div class="lkpi-label">⏰ Temporária</div>
+      <div class="lkpi-val" style="color:var(--yellow)" id="lkpi-temp">—</div>
+    </div>
+    <div class="lkpi-card" style="border-left-color:var(--blue)">
+      <div class="lkpi-label">📌 Definitiva</div>
+      <div class="lkpi-val" style="color:var(--blue)" id="lkpi-def">—</div>
+    </div>
+    <div class="lkpi-card" style="border-left-color:var(--green)">
+      <div class="lkpi-label">✅ Apto</div>
+      <div class="lkpi-val" style="color:var(--green)" id="lkpi-apto">—</div>
+    </div>
+    <div class="lkpi-card" style="border-left-color:var(--orange)">
+      <div class="lkpi-label">📁 Laudo Antigo</div>
+      <div class="lkpi-val" style="color:var(--orange)" id="lkpi-antigo-sim">—</div>
+    </div>
+    <div class="lkpi-card" style="border-left-color:var(--green)">
+      <div class="lkpi-label">🆕 Laudo Novo</div>
+      <div class="lkpi-val" style="color:var(--green)" id="lkpi-novo-sim">—</div>
+    </div>
+    <div class="lkpi-card" style="border-left-color:var(--purple)">
+      <div class="lkpi-label">🔗 Ambos OK</div>
+      <div class="lkpi-val" style="color:var(--purple)" id="lkpi-ambos">—</div>
+    </div>
+    <div class="lkpi-card" style="border-left-color:var(--red)">
+      <div class="lkpi-label">❌ Sem Laudos</div>
+      <div class="lkpi-val" style="color:var(--red)" id="lkpi-sem-laudos">—</div>
+    </div>
+  </div>
+
+  <!-- ── CHARTS 3 colunas ── -->
+  <div class="laudos-charts-row">
+    <!-- Teor -->
+    <div class="card">
+      <div class="card-title">🩺 Distribuição por Teor</div>
+      <div class="bar-chart" id="lchart-teor"></div>
+    </div>
+    <!-- Analista -->
+    <div class="card">
+      <div class="card-title">👤 Servidores por Analista</div>
+      <div class="bar-chart" id="lchart-analista"></div>
+    </div>
+    <!-- Laudos status -->
+    <div class="card">
+      <div class="card-title">📄 Status dos Laudos</div>
+      <div class="status-grid" id="lchart-laudos"></div>
+    </div>
+  </div>
+
+  <!-- ── LEGEND ── -->
+  <div class="legend-row" style="margin-bottom:16px">
+    <span style="font-size:11px;color:var(--text2);font-weight:600;">Laudos:</span>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Com link / emitido</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--yellow)"></div>Pendente</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Ausente</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--blue)"></div>URL disponível</div>
+    <span style="font-size:11px;color:var(--text3);margin-left:auto;">Col J = Laudo Antigo &nbsp;|&nbsp; Col K = Laudo Novo</span>
+  </div>
+
+  <!-- ── FILTERS ── -->
+  <div class="filters">
+    <div class="filter-group">
+      <label>Analista</label>
+      <select class="filter-select" id="lf-analista" onchange="applyLaudosFilters()">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Teor</label>
+      <select class="filter-select" id="lf-teor" onchange="applyLaudosFilters()">
+        <option value="">Todos</option>
+        <option value="TEMPORÁRIA">Temporária</option>
+        <option value="DEFINITIVA">Definitiva</option>
+        <option value="APTO">Apto</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Manutenção?</label>
+      <select class="filter-select" id="lf-manut" onchange="applyLaudosFilters()">
+        <option value="">Todos</option>
+        <option value="sim">Sim</option>
+        <option value="nao">Não</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Laudo Antigo (Col J)</label>
+      <select class="filter-select" id="lf-antigo" onchange="applyLaudosFilters()">
+        <option value="">Todos</option>
+        <option value="sim">Com laudo</option>
+        <option value="nao">Sem laudo</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Laudo Novo (Col K)</label>
+      <select class="filter-select" id="lf-novo" onchange="applyLaudosFilters()">
+        <option value="">Todos</option>
+        <option value="sim">Com laudo</option>
+        <option value="nao">Sem laudo</option>
+      </select>
+    </div>
+    <div class="filter-group">
+      <label>Busca (nome, matrícula, cargo)</label>
+      <input type="text" class="filter-input" id="lf-search" placeholder="Digite para buscar..." oninput="applyLaudosFilters()">
+    </div>
+    <button class="btn btn-sm" onclick="clearLaudosFilters()">✕ Limpar</button>
+    <div style="margin-left:auto;font-size:11px;color:var(--text2)" id="lfilter-count"></div>
+  </div>
+
+  <!-- ── TABLE ── -->
+  <div class="table-wrapper">
+    <div class="table-header">
+      <div class="table-title">🏥 Servidores &amp; Laudos Médicos</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="table-count" id="ltable-count"></div>
+        <button class="btn btn-sm" onclick="exportLaudosCSV()" title="Exportar tabela filtrada como CSV">⬇ Exportar CSV</button>
+      </div>
+    </div>
+    <div class="tbl-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Servidor / Matrícula</th>
+            <th>Analista</th>
+            <th>Teor</th>
+            <th>Cargo</th>
+            <th>Manutenção?</th>
+            <th style="min-width:160px">🔄 Readaptação 01 <span style="font-size:9px;color:var(--text3)">(Col F)</span></th>
+            <th style="min-width:160px">🔄 Readaptação 02 <span style="font-size:9px;color:var(--text3)">(Col G)</span></th>
+            <th style="min-width:160px">🔄 Readaptação 03 <span style="font-size:9px;color:var(--text3)">(Col H)</span></th>
+            <th style="min-width:160px">⚠️ Restrições <span style="font-size:9px;color:var(--text3)">(Col I)</span></th>
+            <th class="col-old" style="min-width:180px">📁 Laudo Antigo <span style="font-size:9px;color:var(--yellow);font-weight:400">(Col J)</span></th>
+            <th class="col-new" style="min-width:180px">🆕 Laudo Novo <span style="font-size:9px;color:var(--green);font-weight:400">(Col K)</span></th>
+          </tr>
+        </thead>
+        <tbody id="ltable-body"></tbody>
+      </table>
+      <div class="empty-state" id="lempty-state">
+        <div class="empty-icon">🏥</div>
+        <div>Nenhum servidor encontrado</div>
+        <div style="font-size:11px;margin-top:6px">Carregue a planilha ou ajuste os filtros</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- /panel-laudos -->
+
+<!-- MODAL OBS -->
+<div class="modal-overlay" id="obs-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✏️ Editar Observações</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-label">Processo: <strong id="modal-proto"></strong></div>
+    <div style="margin-top:12px; margin-bottom:6px; font-size:11px; color:var(--text2); font-weight:500;">Observações</div>
+    <textarea class="modal-textarea" id="modal-obs" rows="5"></textarea>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveObs()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Dashboard de Readaptação Funcional — Dados lidos diretamente do Google Sheets. Observações e anexos salvos localmente no navegador.
+</footer>
+
+<script>
+// ── STATE ──
+let allRows = [];
+let filteredRows = [];
+let allLaudosRows = [];
+let filteredLaudosRows = [];
+let localData = JSON.parse(localStorage.getItem('readaptacao_local') || '{}');
+let currentEditIdx = null;
+let laudosLoaded = false;
+
+const ANALISTA_COLORS = {
+  'Igor':    'a-igor',
+  'Gustavo': 'a-gustavo',
+  'Renata':  'a-renata',
+  'Melina':  'a-melina',
+  'Marcus':  'a-marcus',
+  'Viviane': 'a-viviane',
+};
+const BAR_COLORS = ['#388bfd','#a371f7','#3fb950','#f0883e','#f85149','#39d353','#d29922'];
+
+// ── TABS ──
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  btn.classList.add('active');
+
+  document.getElementById('sheet-config-processos').style.display = tab === 'processos' ? 'flex' : 'none';
+  document.getElementById('sheet-config-laudos').style.display = tab === 'laudos' ? 'flex' : 'none';
+
+  if (tab === 'laudos' && !laudosLoaded && allRows.length > 0) {
+    // Sync URL and auto-load
+    const url = document.getElementById('sheet-url').value;
+    document.getElementById('sheet-url-laudos').value = url;
+    loadLaudosData();
+  }
+}
+
+// ── EXTRACT SHEET ID ──
+function extractSheetId(url) {
+  const m = url.match(/\/d\/([a-zA-Z0-9-_]+)/);
+  return m ? m[1] : null;
+}
+
+// ── LOAD DATA (Processos) ──
+async function loadData() {
+  const url = document.getElementById('sheet-url').value.trim();
+  const id = extractSheetId(url);
+  if (!id) { setStatus('error', 'URL inválida'); return; }
+
+  setStatus('loading', 'Carregando planilha...');
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=0`;
+
+  try {
+    const res = await fetch(csvUrl);
+    if (!res.ok) throw new Error('Erro ao buscar planilha');
+    const text = await res.text();
+    parseCSV(text);
+    setStatus('ok', `Atualizado às ${new Date().toLocaleTimeString('pt-BR')}`);
+    // Sync URL to laudos tab
+    document.getElementById('sheet-url-laudos').value = document.getElementById('sheet-url').value;
+    // If laudos tab was already loaded, reload
+    if (laudosLoaded) { loadLaudosData(); }
+  } catch(e) {
+    setStatus('error', 'Erro ao carregar. Verifique se a planilha é pública.');
+    console.error(e);
+  }
+}
+
+// ── LOAD LAUDOS DATA ──
+async function loadLaudosData() {
+  const url = document.getElementById('sheet-url-laudos').value.trim();
+  const id = extractSheetId(url);
+  if (!id) { setLaudosStatus('error', 'URL inválida'); return; }
+
+  const gid = document.getElementById('sheet-gid-laudos').value.trim() || '0';
+  setLaudosStatus('loading', 'Carregando servidores...');
+  const csvUrl = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
+
+  try {
+    const res = await fetch(csvUrl);
+    if (!res.ok) throw new Error('Erro ao buscar planilha');
+    const text = await res.text();
+    parseLaudosCSV(text);
+    laudosLoaded = true;
+    setLaudosStatus('ok', `Atualizado às ${new Date().toLocaleTimeString('pt-BR')}`);
+  } catch(e) {
+    setLaudosStatus('error', 'Erro ao carregar. Verifique se a planilha é pública.');
+    console.error(e);
+  }
+}
+
+// ── PARSE CSV (Processos) ──
+function parseCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = splitCSVLine(lines[i]);
+    if (!cols[0] && !cols[1]) continue;
+    const nome = cols[1] || '';
+    if (nome === 'Nome' || nome.trim() === '') continue;
+
+    rows.push({
+      idx: i,
+      protocolo: cols[0] || '',
+      nome: nome,
+      data: cols[2] || '',
+      matricula: cols[3] || '',
+      cargo: cols[4] || '',
+      status: cols[5] || '',
+      termo: cols[6] || '',
+      analista: cols[7] || '',
+      pericia: cols[8] || '',
+      obsSheet: cols[20] || '',
+    });
+  }
+  allRows = rows;
+  filteredRows = [...rows];
+  buildUI();
+  document.getElementById('badge-processos').textContent = rows.length;
+}
+
+// ── PARSE LAUDOS CSV ──
+// Cols: A=servidor/nome(0), B=analista(1), C=teor(2), D=cargo(3),
+//       E=manutencao(4), F=readap01(5), G=readap02(6), H=readap03(7),
+//       I=restricoes(8), J=laudo_antigo(9), K=laudo_novo(10)
+function parseLaudosCSV(text) {
+  const lines = text.split('\n').filter(l => l.trim());
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols = splitCSVLine(lines[i]);
+    if (!cols[0] && !cols[1]) continue;
+    const nome = cols[0] || '';
+    if (nome === 'SERVIDOR' || nome === 'Servidor' || nome.trim() === '') continue;
+
+    // Extract matricula from nome cell (format: "Nome 000.123.456-78" or "NOME 123456-16")
+    const matriculaMatch = nome.match(/(\d{3}\.\d{3}\.\d{3}-\d{2}|\d{6,}-\d{1,2})$/);
+    const matricula = matriculaMatch ? matriculaMatch[1] : '';
+    const nomeLimpo = nome.replace(matricula, '').trim();
+
+    rows.push({
+      idx: i,
+      nome: nomeLimpo,
+      matricula: matricula,
+      nomeCompleto: nome,
+      analista: cols[1] || '',
+      teor: (cols[2] || '').trim().toUpperCase(),
+      cargo: cols[3] || '',
+      manutencao: cols[4] || '',
+      readap01: cols[5] || '',
+      readap02: cols[6] || '',
+      readap03: cols[7] || '',
+      restricoes: cols[8] || '',
+      laudoAntigo: cols[9] || '',   // coluna J
+      laudoNovo:   cols[10] || '',  // coluna K
+    });
+  }
+  allLaudosRows = rows;
+  filteredLaudosRows = [...rows];
+  buildLaudosUI();
+  document.getElementById('badge-laudos').textContent = rows.length;
+}
+
+function splitCSVLine(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (c === '"') { inQ = !inQ; continue; }
+    if (c === ',' && !inQ) { result.push(cur.trim()); cur = ''; continue; }
+    cur += c;
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+// ── BUILD UI (Processos) ──
+function buildUI() {
+  buildKPIs();
+  buildAnalistaChart();
+  buildStatusChart();
+  populateFilters();
+  renderTable(filteredRows);
+}
+
+function buildKPIs() {
+  const total = allRows.length;
+  const analise = allRows.filter(r => r.status.toLowerCase().includes('análise')).length;
+  const pericia = allRows.filter(r => r.status.toLowerCase().includes('perícia')).length;
+  const pendente = allRows.filter(r => r.status.toLowerCase().includes('pendente')).length;
+  const analistas = new Set(allRows.map(r => r.analista).filter(Boolean)).size;
+
+  document.getElementById('kpi-total').textContent = total;
+  document.getElementById('kpi-analise').textContent = analise;
+  document.getElementById('kpi-pericia').textContent = pericia;
+  document.getElementById('kpi-pendente').textContent = pendente;
+  document.getElementById('kpi-analistas').textContent = analistas;
+}
+
+function buildAnalistaChart() {
+  const counts = {};
+  allRows.forEach(r => { if(r.analista) counts[r.analista] = (counts[r.analista]||0)+1; });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1] || 1;
+  const el = document.getElementById('chart-analistas');
+  el.innerHTML = sorted.map(([name, count], i) => `
+    <div class="bar-row">
+      <div class="bar-name" title="${name}">${name}</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${(count/max*100)}%;background:${BAR_COLORS[i%BAR_COLORS.length]}">
+          ${count >= 3 ? count : ''}
+        </div>
+      </div>
+      <div class="bar-count">${count}</div>
+    </div>
+  `).join('');
+}
+
+function buildStatusChart() {
+  const counts = {};
+  allRows.forEach(r => {
+    const s = r.status || 'Sem status';
+    counts[s] = (counts[s]||0)+1;
+  });
+  const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const max = sorted[0]?.[1] || 1;
+  const el = document.getElementById('chart-status');
+  el.innerHTML = sorted.map(([s, count]) => `
+    <div class="status-row">
+      <span class="status-pill ${getStatusClass(s)}" style="width:160px;text-align:center">${s}</span>
+      <div class="status-bar-wrap">
+        <div class="status-bar-fill" style="width:${count/max*100}%;background:${getStatusColor(s)}"></div>
+      </div>
+      <div class="status-count">${count}</div>
+    </div>
+  `).join('');
+}
+
+// ── BUILD LAUDOS UI ──
+function buildLaudosUI() {
+  buildLaudosKPIs();
+  buildLaudosCharts();
+  populateLaudosFilters();
+  renderLaudosTable(filteredLaudosRows);
+}
+
+function hasLaudo(val) {
+  if (!val || val.trim() === '' || val.trim() === '-') return false;
+  const l = val.trim().toLowerCase();
+  return l !== 'não' && l !== 'nao' && l !== 'ausente' && l !== 'não localizado';
+}
+
+function isUrl(val) {
+  if (!val) return false;
+  const t = val.trim();
+  return t.startsWith('http://') || t.startsWith('https://') || t.startsWith('drive.google') || t.includes('docs.google');
+}
+
+function buildLaudosKPIs() {
+  const rows = allLaudosRows;
+  const total = rows.length;
+  const temp  = rows.filter(r => r.teor.includes('TEMPORÁRIA') || r.teor.includes('TEMPORARIA')).length;
+  const def   = rows.filter(r => r.teor.includes('DEFINITIVA')).length;
+  const apto  = rows.filter(r => r.teor.includes('APTO')).length;
+  const novoSim   = rows.filter(r => hasLaudo(r.laudoNovo)).length;
+  const antigoSim = rows.filter(r => hasLaudo(r.laudoAntigo)).length;
+  const ambos = rows.filter(r => hasLaudo(r.laudoAntigo) && hasLaudo(r.laudoNovo)).length;
+  const semNenhum = rows.filter(r => !hasLaudo(r.laudoAntigo) && !hasLaudo(r.laudoNovo)).length;
+
+  document.getElementById('lkpi-total').textContent = total;
+  document.getElementById('lkpi-temp').textContent = temp;
+  document.getElementById('lkpi-def').textContent = def;
+  document.getElementById('lkpi-apto').textContent = apto;
+  document.getElementById('lkpi-antigo-sim').textContent = antigoSim;
+  document.getElementById('lkpi-novo-sim').textContent = novoSim;
+  document.getElementById('lkpi-ambos').textContent = ambos;
+  document.getElementById('lkpi-sem-laudos').textContent = semNenhum;
+}
+
+function buildLaudosCharts() {
+  const rows = allLaudosRows;
+  const total = rows.length || 1;
+
+  // Teor chart
+  const teorCounts = {};
+  rows.forEach(r => { const t = r.teor || 'Não informado'; teorCounts[t] = (teorCounts[t]||0)+1; });
+  const teorColors = { 'TEMPORÁRIA': '#d29922', 'TEMPORARIA': '#d29922', 'DEFINITIVA': '#388bfd', 'APTO': '#3fb950' };
+  const teorSorted = Object.entries(teorCounts).sort((a,b)=>b[1]-a[1]);
+  const teorMax = teorSorted[0]?.[1] || 1;
+  document.getElementById('lchart-teor').innerHTML = teorSorted.map(([t, c], i) => `
+    <div class="bar-row">
+      <div class="bar-name" title="${t}">${t.charAt(0)+t.slice(1).toLowerCase()}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${c/teorMax*100}%;background:${teorColors[t]||BAR_COLORS[i%BAR_COLORS.length]}">${c}</div></div>
+      <div class="bar-count">${c}</div>
+    </div>`).join('');
+
+  // Analista chart
+  const anCounts = {};
+  rows.forEach(r => { if(r.analista) anCounts[r.analista]=(anCounts[r.analista]||0)+1; });
+  const anSorted = Object.entries(anCounts).sort((a,b)=>b[1]-a[1]);
+  const anMax = anSorted[0]?.[1] || 1;
+  document.getElementById('lchart-analista').innerHTML = anSorted.map(([name, c], i) => `
+    <div class="bar-row">
+      <div class="bar-name" title="${name}">${name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${c/anMax*100}%;background:${BAR_COLORS[i%BAR_COLORS.length]}">${c}</div></div>
+      <div class="bar-count">${c}</div>
+    </div>`).join('');
+
+  // Laudos status chart
+  const novoSim   = rows.filter(r => hasLaudo(r.laudoNovo)).length;
+  const novoPend  = total - novoSim;
+  const antigoSim = rows.filter(r => hasLaudo(r.laudoAntigo)).length;
+  const antigoNao = total - antigoSim;
+  document.getElementById('lchart-laudos').innerHTML = `
+    <div class="status-row">
+      <span class="status-pill s-marcar" style="width:130px;text-align:center">✅ Novo (Col K)</span>
+      <div class="status-bar-wrap"><div class="status-bar-fill" style="width:${novoSim/total*100}%;background:var(--green)"></div></div>
+      <div class="status-count">${novoSim}</div>
+    </div>
+    <div class="status-row">
+      <span class="status-pill s-aguardando" style="width:130px;text-align:center">⏳ Nov. Pend.</span>
+      <div class="status-bar-wrap"><div class="status-bar-fill" style="width:${novoPend/total*100}%;background:var(--yellow)"></div></div>
+      <div class="status-count">${novoPend}</div>
+    </div>
+    <div class="status-row">
+      <span class="status-pill s-retornado" style="width:130px;text-align:center">📁 Antigo (Col J)</span>
+      <div class="status-bar-wrap"><div class="status-bar-fill" style="width:${antigoSim/total*100}%;background:var(--orange)"></div></div>
+      <div class="status-count">${antigoSim}</div>
+    </div>
+    <div class="status-row">
+      <span class="status-pill s-pendente" style="width:130px;text-align:center">❌ Ant. Ausente</span>
+      <div class="status-bar-wrap"><div class="status-bar-fill" style="width:${antigoNao/total*100}%;background:var(--red)"></div></div>
+      <div class="status-count">${antigoNao}</div>
+    </div>`;
+}
+
+function populateLaudosFilters() {
+  const analistas = [...new Set(allLaudosRows.map(r => r.analista).filter(Boolean))].sort();
+  const fa = document.getElementById('lf-analista');
+  fa.innerHTML = '<option value="">Todos os analistas</option>' + analistas.map(a=>`<option>${a}</option>`).join('');
+}
+
+function applyLaudosFilters() {
+  const fa   = document.getElementById('lf-analista').value;
+  const ft   = document.getElementById('lf-teor').value.toUpperCase();
+  const fm   = document.getElementById('lf-manut').value;
+  const fn   = document.getElementById('lf-novo').value;
+  const fant = document.getElementById('lf-antigo').value;
+  const fq   = document.getElementById('lf-search').value.toLowerCase();
+
+  filteredLaudosRows = allLaudosRows.filter(r => {
+    if (fa && r.analista !== fa) return false;
+    if (ft && !r.teor.includes(ft)) return false;
+    if (fm === 'sim' && !r.manutencao.toUpperCase().includes('SIM')) return false;
+    if (fm === 'nao' && r.manutencao.toUpperCase().includes('SIM')) return false;
+    if (fn === 'sim' && !hasLaudo(r.laudoNovo)) return false;
+    if (fn === 'nao' && hasLaudo(r.laudoNovo)) return false;
+    if (fant === 'sim' && !hasLaudo(r.laudoAntigo)) return false;
+    if (fant === 'nao' && hasLaudo(r.laudoAntigo)) return false;
+    if (fq) {
+      const hay = `${r.nomeCompleto} ${r.matricula} ${r.cargo} ${r.analista} ${r.readap01} ${r.readap02} ${r.readap03}`.toLowerCase();
+      if (!hay.includes(fq)) return false;
+    }
+    return true;
+  });
+  renderLaudosTable(filteredLaudosRows);
+  document.getElementById('lfilter-count').textContent = `${filteredLaudosRows.length} de ${allLaudosRows.length} servidores`;
+}
+
+function clearLaudosFilters() {
+  ['lf-analista','lf-teor','lf-manut','lf-novo','lf-antigo'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('lf-search').value = '';
+  filteredLaudosRows = [...allLaudosRows];
+  renderLaudosTable(filteredLaudosRows);
+  document.getElementById('lfilter-count').textContent = '';
+}
+
+function renderLaudosTable(rows) {
+  const body = document.getElementById('ltable-body');
+  const empty = document.getElementById('lempty-state');
+  document.getElementById('ltable-count').textContent = `${rows.length} servidor${rows.length !== 1 ? 'es' : ''}`;
+
+  if (!rows.length) { body.innerHTML = ''; empty.classList.add('show'); return; }
+  empty.classList.remove('show');
+
+  body.innerHTML = rows.map((r, i) => {
+    const analistaClass = ANALISTA_COLORS[r.analista] || 'a-outro';
+    const teorClass = getTéorClass(r.teor);
+    const manutHtml = renderManut(r.manutencao);
+    const laudoAntigoHtml = renderLaudoUploadCell(r, 'antigo');
+    const laudoNovoHtml   = renderLaudoUploadCell(r, 'novo');
+
+    const r01 = r.readap01 ? `<span class="readap-pill" title="${escHtml(r.readap01)}">${escHtml(r.readap01)}</span>` : '<span style="color:var(--text3);font-size:11px">—</span>';
+    const r02 = r.readap02 ? `<span class="readap-pill" title="${escHtml(r.readap02)}">${escHtml(r.readap02)}</span>` : '<span style="color:var(--text3);font-size:11px">—</span>';
+    const r03 = r.readap03 ? `<span class="readap-pill" title="${escHtml(r.readap03)}">${escHtml(r.readap03)}</span>` : '<span style="color:var(--text3);font-size:11px">—</span>';
+
+    const key = `srv-${r.idx}`;
+
+    return `
+    <tr id="ltr-${key}">
+      <td style="color:var(--text3);font-size:11px">${i+1}</td>
+      <td class="td-name">
+        ${escHtml(r.nome)}
+        <small>${escHtml(r.matricula)}</small>
+      </td>
+      <td><span class="badge ${analistaClass}">${escHtml(r.analista)}</span></td>
+      <td><span class="status-pill ${teorClass}">${escHtml(r.teor.charAt(0)+r.teor.slice(1).toLowerCase())}</span></td>
+      <td style="font-size:11px;max-width:140px;color:var(--text2)">${escHtml(r.cargo)}</td>
+      <td>${manutHtml}</td>
+      <td class="td-readap">${r01}</td>
+      <td class="td-readap">${r02}</td>
+      <td class="td-readap">${r03}</td>
+      <td class="td-restr">${escHtml(r.restricoes) || '<span style="color:var(--text3)">—</span>'}</td>
+      <td class="td-laudo col-old">${laudoAntigoHtml}</td>
+      <td class="td-laudo col-new">${laudoNovoHtml}</td>
+    </tr>`;
+  }).join('');
+}
+
+function getTéorClass(teor) {
+  if (!teor) return 'teor-outro';
+  const t = teor.toUpperCase();
+  if (t.includes('TEMPORÁRIA') || t.includes('TEMPORARIA')) return 'teor-temp';
+  if (t.includes('DEFINITIVA')) return 'teor-def';
+  if (t.includes('APTO')) return 'teor-apto';
+  return 'teor-outro';
+}
+
+function renderManut(val) {
+  if (!val || val.trim() === '') return '<span style="color:var(--text3);font-size:11px">—</span>';
+  const v = val.trim().toUpperCase();
+  if (v.includes('SIM') || v === 'S') return `<span class="status-pill manut-sim">✓ Sim</span>`;
+  if (v.includes('NÃO') || v.includes('NAO') || v === 'N') return `<span class="status-pill manut-nao">✗ Não</span>`;
+  return `<span style="font-size:11px;color:var(--text2)">${escHtml(val)}</span>`;
+}
+
+function renderLaudoUploadCell(r, tipo) {
+  const key = `srv-${r.idx}`;
+  const valSheet = tipo === 'antigo' ? r.laudoAntigo : r.laudoNovo;
+  const localKey = tipo === 'antigo' ? 'laudoAntigoArqs' : 'laudoNovoArqs';
+  const localLink = tipo === 'antigo' ? 'laudoAntigoLink' : 'laudoNovoLink';
+
+  const local = localData[key] || {};
+  const arqs  = local[localKey] || [];
+  const linkOverride = local[localLink] || '';
+
+  let sheetHtml = '';
+  if (valSheet) {
+    if (isUrl(valSheet)) {
+      const href = valSheet.startsWith('http') ? valSheet : 'https://' + valSheet;
+      sheetHtml = `<a class="laudo-link" href="${escHtml(href)}" target="_blank" rel="noopener">🔗 Abrir laudo (planilha)</a>`;
+    } else {
+      const lv = valSheet.trim().toLowerCase();
+      let pc = 'laudo-sim';
+      if (lv === 'não' || lv === 'nao' || lv === 'ausente') pc = 'laudo-nao';
+      else if (lv === 'pendente' || lv === 'aguardando') pc = 'laudo-pend';
+      sheetHtml = `<span class="laudo-pill ${pc}" title="${escHtml(valSheet)}">${escHtml(valSheet)}</span>`;
+    }
+  }
+
+  // Link manual override
+  const linkHtml = linkOverride
+    ? `<a class="laudo-link" href="${escHtml(linkOverride)}" target="_blank" rel="noopener">🔗 Link manual</a>
+       <span class="laudo-file-del" onclick="removeLaudoLink('${escAttr(key)}','${tipo}')" title="Remover link">✕</span>`
+    : '';
+
+  const arqItems = arqs.map((a, ai) => `
+    <div class="laudo-file-entry">
+      <span style="font-size:13px">${fileIcon(a.type)}</span>
+      <span class="laudo-file-name" title="${escHtml(a.name)}">${escHtml(a.name)}</span>
+      <span class="laudo-file-del" onclick="removeLaudoArq('${escAttr(key)}','${tipo}',${ai})" title="Remover">✕</span>
+    </div>`).join('');
+
+  return `<div class="laudo-upload-cell">
+    ${sheetHtml}
+    ${linkHtml}
+    ${arqItems}
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px">
+      <label class="laudo-upload-btn" title="Anexar arquivo de laudo">
+        📎 Arquivo
+        <input type="file" class="laudo-input" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleLaudoUpload(event,'${escAttr(key)}','${tipo}')">
+      </label>
+      <span class="laudo-upload-btn" onclick="promptLaudoLink('${escAttr(key)}','${tipo}')" title="Adicionar link de laudo">🔗 Link</span>
+    </div>
+  </div>`;
+}
+
+function handleLaudoUpload(event, key, tipo) {
+  const files = event.target.files;
+  if (!files.length) return;
+  const localKey = tipo === 'antigo' ? 'laudoAntigoArqs' : 'laudoNovoArqs';
+  if (!localData[key]) localData[key] = {};
+  if (!localData[key][localKey]) localData[key][localKey] = [];
+  Array.from(files).forEach(f => {
+    localData[key][localKey].push({ name: f.name, type: f.type, size: f.size, date: new Date().toISOString() });
+  });
+  saveLocal();
+  refreshLaudoCell(key, tipo);
+  event.target.value = '';
+}
+
+function promptLaudoLink(key, tipo) {
+  const localKey = tipo === 'antigo' ? 'laudoAntigoLink' : 'laudoNovoLink';
+  const cur = localData[key]?.[localKey] || '';
+  const url = prompt(`Cole aqui o link do laudo ${tipo === 'antigo' ? 'antigo' : 'novo'}:`, cur);
+  if (url === null) return;
+  if (!localData[key]) localData[key] = {};
+  localData[key][localKey] = url.trim();
+  saveLocal();
+  refreshLaudoCell(key, tipo);
+}
+
+function removeLaudoLink(key, tipo) {
+  const localKey = tipo === 'antigo' ? 'laudoAntigoLink' : 'laudoNovoLink';
+  if (localData[key]) delete localData[key][localKey];
+  saveLocal();
+  refreshLaudoCell(key, tipo);
+}
+
+function removeLaudoArq(key, tipo, idx) {
+  const localKey = tipo === 'antigo' ? 'laudoAntigoArqs' : 'laudoNovoArqs';
+  if (localData[key]?.[localKey]) localData[key][localKey].splice(idx, 1);
+  saveLocal();
+  refreshLaudoCell(key, tipo);
+}
+
+function refreshLaudoCell(key, tipo) {
+  const rowData = allLaudosRows.find((_, i) => `srv-${_.idx}` === key);
+  if (!rowData) return;
+  const colClass = tipo === 'antigo' ? 'col-old' : 'col-new';
+  const tr = document.getElementById(`ltr-${key}`);
+  if (!tr) return;
+  const td = tr.querySelector(`td.${colClass}`);
+  if (!td) return;
+  td.innerHTML = renderLaudoUploadCell(rowData, tipo);
+}
+
+// ── EXPORT CSV ──
+function exportLaudosCSV() {
+  const headers = ['Servidor','Matrícula','Analista','Teor','Cargo','Manutenção','Readaptação 01','Readaptação 02','Readaptação 03','Restrições','Laudo Antigo (planilha)','Laudo Novo (planilha)'];
+  const lines = [headers.join(';')];
+  filteredLaudosRows.forEach(r => {
+    lines.push([r.nome,r.matricula,r.analista,r.teor,r.cargo,r.manutencao,r.readap01,r.readap02,r.readap03,r.restricoes,r.laudoAntigo,r.laudoNovo].map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(';'));
+  });
+  const blob = new Blob(['\uFEFF'+lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `servidores_laudos_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+// ── FILTERS (Processos) ──
+function applyFilters() {
+  const fa = document.getElementById('f-analista').value;
+  const fs = document.getElementById('f-status').value;
+  const fq = document.getElementById('f-search').value.toLowerCase();
+
+  filteredRows = allRows.filter(r => {
+    if (fa && r.analista !== fa) return false;
+    if (fs && r.status !== fs) return false;
+    if (fq) {
+      const hay = `${r.protocolo} ${r.nome} ${r.cargo} ${r.analista}`.toLowerCase();
+      if (!hay.includes(fq)) return false;
+    }
+    return true;
+  });
+  renderTable(filteredRows);
+  document.getElementById('filter-count').textContent = `${filteredRows.length} de ${allRows.length} processos`;
+}
+
+function clearFilters() {
+  document.getElementById('f-analista').value = '';
+  document.getElementById('f-status').value = '';
+  document.getElementById('f-search').value = '';
+  filteredRows = [...allRows];
+  renderTable(filteredRows);
+  document.getElementById('filter-count').textContent = '';
+}
+
+function populateFilters() {
+  const analistas = [...new Set(allRows.map(r=>r.analista).filter(Boolean))].sort();
+  const statuses = [...new Set(allRows.map(r=>r.status).filter(Boolean))].sort();
+
+  const fa = document.getElementById('f-analista');
+  const fs = document.getElementById('f-status');
+  fa.innerHTML = '<option value="">Todos os analistas</option>' + analistas.map(a=>`<option>${a}</option>`).join('');
+  fs.innerHTML = '<option value="">Todos os status</option>' + statuses.map(s=>`<option>${s}</option>`).join('');
+}
+
+// ── RENDER TABLE (Processos) ──
+function renderTable(rows) {
+  const body = document.getElementById('table-body');
+  const empty = document.getElementById('empty-state');
+  document.getElementById('table-count').textContent = `${rows.length} processo${rows.length!==1?'s':''}`;
+
+  if (!rows.length) {
+    body.innerHTML = '';
+    empty.classList.add('show');
+    return;
+  }
+  empty.classList.remove('show');
+
+  body.innerHTML = rows.map((r, i) => {
+    const key = r.protocolo || `row-${r.idx}`;
+    const local = localData[key] || {};
+    const obs = local.obs !== undefined ? local.obs : r.obsSheet;
+    const anexos = local.anexos || [];
+    const analistaClass = ANALISTA_COLORS[r.analista] || 'a-outro';
+    const statusClass = getStatusClass(r.status);
+    const [nomePart, cpfPart] = splitNameCPF(r.nome);
+
+    const anexoItems = anexos.map((a, ai) => `
+      <div class="anexo-item">
+        <span class="anexo-icon">${fileIcon(a.type)}</span>
+        <span class="anexo-name" title="${escHtml(a.name)}">${escHtml(a.name)}</span>
+        <span class="anexo-del" onclick="removeAnexo('${escAttr(key)}', ${ai})" title="Remover">✕</span>
+      </div>
+    `).join('');
+
+    return `
+    <tr id="tr-${escAttr(key)}">
+      <td style="color:var(--text3);font-size:11px">${i+1}</td>
+      <td class="td-proto">${escHtml(r.protocolo)}</td>
+      <td class="td-name">${escHtml(nomePart)}<small>${escHtml(cpfPart)}</small></td>
+      <td style="font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace">${escHtml(r.matricula)}</td>
+      <td style="font-size:11px;max-width:140px;color:var(--text2)">${escHtml(r.cargo)}</td>
+      <td class="td-data">${formatDate(r.data)}</td>
+      <td class="td-analista"><span class="badge ${analistaClass}">${escHtml(r.analista)}</span></td>
+      <td><span class="status-pill ${statusClass}">${escHtml(r.status)}</span></td>
+      <td class="td-pericia">${escHtml(r.pericia)}</td>
+      <td class="td-obs">
+        <div class="obs-preview" id="obs-prev-${escAttr(key)}">${escHtml(obs) || '<span style="color:var(--text3);font-style:italic">Sem observações</span>'}</div>
+        <span class="obs-edit-btn" onclick="openModal('${escAttr(key)}','${escAttr(r.protocolo)}')">✏️ editar</span>
+      </td>
+      <td class="td-anexos">
+        <div class="anexo-list" id="anexo-list-${escAttr(key)}">${anexoItems}</div>
+        <label class="upload-btn">
+          📎 Anexar arquivo
+          <input type="file" class="upload-input" multiple onchange="handleUpload(event,'${escAttr(key)}')">
+        </label>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── HELPERS ──
+function splitNameCPF(str) {
+  const cpfMatch = str.match(/(\d{3}\.\d{3}\.\d{3}-\d{2})/);
+  if (cpfMatch) {
+    const cpf = cpfMatch[1];
+    const name = str.replace(cpf, '').trim();
+    return [name, cpf];
+  }
+  return [str, ''];
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const parts = d.split('/');
+  if (parts.length === 3) return `${parts[0]}/${parts[1]}/${parts[2]}`;
+  return d;
+}
+
+function fileIcon(type) {
+  if (!type) return '📄';
+  if (type.includes('pdf')) return '📕';
+  if (type.includes('image')) return '🖼️';
+  if (type.includes('word') || type.includes('doc')) return '📝';
+  if (type.includes('sheet') || type.includes('excel') || type.includes('csv')) return '📊';
+  return '📄';
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escAttr(s) {
+  return String(s || '').replace(/'/g,"\\'").replace(/\n/g,' ');
+}
+
+// ── STATUS HELPERS ──
+function getStatusClass(s) {
+  const sl = s.toLowerCase();
+  if (sl.includes('análise')) return 's-analise';
+  if (sl.includes('perícia')) return 's-aguardando';
+  if (sl.includes('pendente')) return 's-pendente';
+  if (sl.includes('retornado')) return 's-retornado';
+  if (sl.includes('solicit')) return 's-solicitado';
+  if (sl.includes('marcar')) return 's-marcar';
+  return 's-outro';
+}
+function getStatusColor(s) {
+  const sl = s.toLowerCase();
+  if (sl.includes('análise')) return '#388bfd';
+  if (sl.includes('perícia')) return '#d29922';
+  if (sl.includes('pendente')) return '#6e7681';
+  if (sl.includes('retornado')) return '#f0883e';
+  if (sl.includes('solicit')) return '#a371f7';
+  if (sl.includes('marcar')) return '#3fb950';
+  return '#484f58';
+}
+
+// ── OBS MODAL ──
+function openModal(key, proto) {
+  currentEditIdx = key;
+  document.getElementById('modal-proto').textContent = proto;
+  const local = localData[key] || {};
+  const row = allRows.find(r => (r.protocolo || `row-${r.idx}`) === key);
+  const obs = local.obs !== undefined ? local.obs : (row ? row.obsSheet : '');
+  document.getElementById('modal-obs').value = obs;
+  document.getElementById('obs-modal').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('obs-modal').classList.remove('open');
+  currentEditIdx = null;
+}
+function saveObs() {
+  const obs = document.getElementById('modal-obs').value;
+  if (!localData[currentEditIdx]) localData[currentEditIdx] = {};
+  localData[currentEditIdx].obs = obs;
+  saveLocal();
+  const prev = document.getElementById(`obs-prev-${currentEditIdx}`);
+  if (prev) prev.innerHTML = obs ? escHtml(obs) : '<span style="color:var(--text3);font-style:italic">Sem observações</span>';
+  closeModal();
+}
+
+// ── ATTACHMENTS ──
+function handleUpload(event, key) {
+  const files = event.target.files;
+  if (!files.length) return;
+  if (!localData[key]) localData[key] = {};
+  if (!localData[key].anexos) localData[key].anexos = [];
+  Array.from(files).forEach(f => {
+    localData[key].anexos.push({ name: f.name, type: f.type, size: f.size, date: new Date().toISOString() });
+  });
+  saveLocal();
+  refreshAnexos(key);
+  event.target.value = '';
+}
+
+function removeAnexo(key, idx) {
+  if (!localData[key]?.anexos) return;
+  localData[key].anexos.splice(idx, 1);
+  saveLocal();
+  refreshAnexos(key);
+}
+
+function refreshAnexos(key) {
+  const anexos = localData[key]?.anexos || [];
+  const el = document.getElementById(`anexo-list-${key}`);
+  if (!el) return;
+  el.innerHTML = anexos.map((a, ai) => `
+    <div class="anexo-item">
+      <span class="anexo-icon">${fileIcon(a.type)}</span>
+      <span class="anexo-name" title="${escHtml(a.name)}">${escHtml(a.name)}</span>
+      <span class="anexo-del" onclick="removeAnexo('${escAttr(key)}', ${ai})" title="Remover">✕</span>
+    </div>
+  `).join('');
+}
+
+function saveLocal() {
+  localStorage.setItem('readaptacao_local', JSON.stringify(localData));
+}
+
+// ── STATUS BARS ──
+function setStatus(type, msg) {
+  const dot = document.getElementById('status-dot');
+  const txt = document.getElementById('status-text');
+  dot.className = 'dot ' + (type === 'loading' ? 'loading' : type === 'error' ? 'error' : '');
+  txt.textContent = msg;
+}
+
+function setLaudosStatus(type, msg) {
+  const dot = document.getElementById('status-dot-laudos');
+  const txt = document.getElementById('status-text-laudos');
+  dot.className = 'dot ' + (type === 'loading' ? 'loading' : type === 'error' ? 'error' : '');
+  txt.textContent = msg;
+}
+
+// ── MODAL CLOSE ON OVERLAY ──
+document.getElementById('obs-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+// ── INIT ──
+loadData();
+setInterval(loadData, 5 * 60 * 1000);
+</script>
+</body>
+</html>
